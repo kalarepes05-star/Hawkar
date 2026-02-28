@@ -1,0 +1,59 @@
+import os
+from gtts import gTTS
+import pygame
+import time
+
+# ڕێکخستنی دەنگ
+pygame.mixer.init()
+
+class RosettaClone:
+    def __init__(self):
+        # لێرەدا وشەکان و وەڵامە ڕاستەکان دادەنێیت
+        self.lessons = {
+            "سێو": "Apple",
+            "کوڕ": "Boy",
+            "کچ": "Girl",
+            "ئاو": "Water",
+            "خۆر": "Sun"
+        }
+
+    def speak(self, text):
+        """گۆڕینی دەق بۆ دەنگ و لێدانی"""
+        tts = gTTS(text=text, lang='en')
+        filename = "voice.mp3"
+        tts.save(filename)
+        
+        pygame.mixer.music.load(filename)
+        pygame.mixer.music.play()
+        
+        while pygame.mixer.music.get_busy():
+            time.sleep(0.1)
+        
+        pygame.mixer.music.unload()
+        os.remove(filename)
+
+    def start_lesson(self):
+        print("--- بەخێرهاتی بۆ سیستەمی فێربوونی ئینگلیزی ---")
+        score = 0
+        
+        for kurdish, english in self.lessons.items():
+            print(f"\nواتای ئەم وشەیە چییە بە ئینگلیزی؟: [{kurdish}]")
+            answer = input("وەڵامەکەت بنوسە: ").strip()
+            
+            if answer.lower() == english.lower():
+                print("✅ بژیت! ڕاستە.")
+                score += 1
+            else:
+                print(f"❌ هەڵەیە. وەڵامی ڕاست: {english}")
+            
+            # لێدانی دەنگی وشەکە بۆ فێربوونی گۆکردن (Pronunciation)
+            print(f"گوێ لە دەنگەکە بگرە: {english}")
+            self.speak(english)
+            time.sleep(1)
+
+        print(f"\nتەواو بوو! نمرەکەت: {score}/{len(self.lessons)}")
+
+# دەستپێکردنی بەرنامەکە
+if __name__ == "__main__":
+    app = RosettaClone()
+    app.start_lesson()
